@@ -1,0 +1,205 @@
+
+smarthome.elf:     file format elf32-avr
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         000000e6  00000000  00000000  00000054  2**1
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .data         00000000  00800060  00800060  0000013a  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  2 .comment      00000030  00000000  00000000  0000013a  2**0
+                  CONTENTS, READONLY
+  3 .note.gnu.avr.deviceinfo 0000003c  00000000  00000000  0000016c  2**2
+                  CONTENTS, READONLY
+  4 .debug_aranges 00000030  00000000  00000000  000001a8  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  5 .debug_info   00000678  00000000  00000000  000001d8  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  6 .debug_abbrev 000005e7  00000000  00000000  00000850  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  7 .debug_line   000002b4  00000000  00000000  00000e37  2**0
+                  CONTENTS, READONLY, DEBUGGING
+  8 .debug_frame  00000044  00000000  00000000  000010ec  2**2
+                  CONTENTS, READONLY, DEBUGGING
+  9 .debug_str    00000333  00000000  00000000  00001130  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 10 .debug_loc    00000049  00000000  00000000  00001463  2**0
+                  CONTENTS, READONLY, DEBUGGING
+ 11 .debug_ranges 00000020  00000000  00000000  000014ac  2**0
+                  CONTENTS, READONLY, DEBUGGING
+
+Disassembly of section .text:
+
+00000000 <__vectors>:
+   0:	0c 94 2a 00 	jmp	0x54	; 0x54 <__ctors_end>
+   4:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+   8:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+   c:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  10:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  14:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  18:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  1c:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  20:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  24:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  28:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  2c:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  30:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  34:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  38:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  3c:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  40:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  44:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  48:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  4c:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+  50:	0c 94 34 00 	jmp	0x68	; 0x68 <__bad_interrupt>
+
+00000054 <__ctors_end>:
+  54:	11 24       	eor	r1, r1
+  56:	1f be       	out	0x3f, r1	; 63
+  58:	cf e5       	ldi	r28, 0x5F	; 95
+  5a:	d8 e0       	ldi	r29, 0x08	; 8
+  5c:	de bf       	out	0x3e, r29	; 62
+  5e:	cd bf       	out	0x3d, r28	; 61
+  60:	0e 94 48 00 	call	0x90	; 0x90 <main>
+  64:	0c 94 71 00 	jmp	0xe2	; 0xe2 <_exit>
+
+00000068 <__bad_interrupt>:
+  68:	0c 94 00 00 	jmp	0	; 0x0 <__vectors>
+
+0000006c <ADC_Init>:
+#include <avr/io.h>
+#include <util/delay.h>
+
+void ADC_Init() {
+	// Configure ADC: AVCC with external capacitor at AREF pin, Right Adjusted
+	ADMUX = (1 << REFS0);
+  6c:	80 e4       	ldi	r24, 0x40	; 64
+  6e:	87 b9       	out	0x07, r24	; 7
+	// Enable ADC and set prescaler to 64 (8MHz/64 = 125kHz ADC clock)
+	ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1);
+  70:	86 e8       	ldi	r24, 0x86	; 134
+  72:	86 b9       	out	0x06, r24	; 6
+  74:	08 95       	ret
+
+00000076 <ADC_Read>:
+}
+
+uint16_t ADC_Read(uint8_t channel) {
+	// Select ADC channel (PA0 is channel 0)
+	ADMUX = (ADMUX & 0xF8) | (channel & 0x07);
+  76:	97 b1       	in	r25, 0x07	; 7
+  78:	98 7f       	andi	r25, 0xF8	; 248
+  7a:	87 70       	andi	r24, 0x07	; 7
+  7c:	89 2b       	or	r24, r25
+  7e:	87 b9       	out	0x07, r24	; 7
+	
+	// Start single conversion
+	ADCSRA |= (1 << ADSC);
+  80:	86 b1       	in	r24, 0x06	; 6
+  82:	80 64       	ori	r24, 0x40	; 64
+  84:	86 b9       	out	0x06, r24	; 6
+	
+	// Wait for conversion to complete
+	while(ADCSRA & (1 << ADSC));
+  86:	36 99       	sbic	0x06, 6	; 6
+  88:	fe cf       	rjmp	.-4      	; 0x86 <ADC_Read+0x10>
+	
+	return ADC;
+  8a:	84 b1       	in	r24, 0x04	; 4
+  8c:	95 b1       	in	r25, 0x05	; 5
+}
+  8e:	08 95       	ret
+
+00000090 <main>:
+
+int main(void) {
+	// 1. PIN CONFIGURATIONS
+	
+	// Port A (Temperature Sensor on PA0)
+	DDRA = 0x00; // Set all Port A pins as Inputs
+  90:	1a ba       	out	0x1a, r1	; 26
+	
+	// Port B (Motion Sensor on PB0)
+	DDRB = 0x00; // Set all Port B pins as Inputs
+  92:	17 ba       	out	0x17, r1	; 23
+	
+	// Port C (Motor on PC0, LED on PC1)
+	DDRC |= (1 << PC0) | (1 << PC1); // Set PC0 and PC1 as Outputs
+  94:	84 b3       	in	r24, 0x14	; 20
+  96:	83 60       	ori	r24, 0x03	; 3
+  98:	84 bb       	out	0x14, r24	; 20
+	
+	// Initialize outputs to LOW (Turn off motor and LED initially)
+	PORTC &= ~((1 << PC0) | (1 << PC1));
+  9a:	85 b3       	in	r24, 0x15	; 21
+  9c:	8c 7f       	andi	r24, 0xFC	; 252
+  9e:	85 bb       	out	0x15, r24	; 21
+
+	// 2. INITIALIZE ADC
+	ADC_Init();
+  a0:	0e 94 36 00 	call	0x6c	; 0x6c <ADC_Init>
+
+    // 3. MAIN INFINITE LOOP
+    while (1) {
+	    // --- SMART LIGHTING (Motion Sensor) ---
+	    // Read if Pin 0 of Port B is HIGH
+	    if (PINB & (1 << PB0)) {
+  a4:	b0 9b       	sbis	0x16, 0	; 22
+  a6:	04 c0       	rjmp	.+8      	; 0xb0 <main+0x20>
+		    PORTC |= (1 << PC1);  // Turn ON LED (PC1 HIGH)
+  a8:	85 b3       	in	r24, 0x15	; 21
+  aa:	82 60       	ori	r24, 0x02	; 2
+  ac:	85 bb       	out	0x15, r24	; 21
+  ae:	03 c0       	rjmp	.+6      	; 0xb6 <main+0x26>
+		    } else {
+		    PORTC &= ~(1 << PC1); // Turn OFF LED (PC1 LOW)
+  b0:	85 b3       	in	r24, 0x15	; 21
+  b2:	8d 7f       	andi	r24, 0xFD	; 253
+  b4:	85 bb       	out	0x15, r24	; 21
+	    }
+
+	    // --- THERMAL MANAGEMENT (LM35 Temp Sensor) ---
+	    // Read the analog value from ADC channel 0 (PA0)
+	    uint16_t temp_value = ADC_Read(0);
+  b6:	80 e0       	ldi	r24, 0x00	; 0
+  b8:	0e 94 3b 00 	call	0x76	; 0x76 <ADC_Read>
+	    // Math for your report:
+	    // LM35 outputs 10mV/°C. At 5V reference, 1 ADC step = ~4.88mV.
+	    // 30°C = 300mV. 300mV / 4.88mV = ~61.
+	    // So, an ADC value > 61 means the temp is over 30°C.
+	    
+	    if (temp_value > 61) {
+  bc:	ce 97       	sbiw	r24, 0x3e	; 62
+  be:	20 f0       	brcs	.+8      	; 0xc8 <main+0x38>
+		    PORTC |= (1 << PC0);  // Turn ON Motor Fan (PC0 HIGH)
+  c0:	85 b3       	in	r24, 0x15	; 21
+  c2:	81 60       	ori	r24, 0x01	; 1
+  c4:	85 bb       	out	0x15, r24	; 21
+  c6:	03 c0       	rjmp	.+6      	; 0xce <main+0x3e>
+		    } else {
+		    PORTC &= ~(1 << PC0); // Turn OFF Motor Fan (PC0 LOW)
+  c8:	85 b3       	in	r24, 0x15	; 21
+  ca:	8e 7f       	andi	r24, 0xFE	; 254
+  cc:	85 bb       	out	0x15, r24	; 21
+	#else
+		//round up by default
+		__ticks_dc = (uint32_t)(ceil(fabs(__tmp)));
+	#endif
+
+	__builtin_avr_delay_cycles(__ticks_dc);
+  ce:	2f ef       	ldi	r18, 0xFF	; 255
+  d0:	80 e7       	ldi	r24, 0x70	; 112
+  d2:	92 e0       	ldi	r25, 0x02	; 2
+  d4:	21 50       	subi	r18, 0x01	; 1
+  d6:	80 40       	sbci	r24, 0x00	; 0
+  d8:	90 40       	sbci	r25, 0x00	; 0
+  da:	e1 f7       	brne	.-8      	; 0xd4 <main+0x44>
+  dc:	00 c0       	rjmp	.+0      	; 0xde <main+0x4e>
+  de:	00 00       	nop
+  e0:	e1 cf       	rjmp	.-62     	; 0xa4 <main+0x14>
+
+000000e2 <_exit>:
+  e2:	f8 94       	cli
+
+000000e4 <__stop_program>:
+  e4:	ff cf       	rjmp	.-2      	; 0xe4 <__stop_program>
